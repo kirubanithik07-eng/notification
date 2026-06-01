@@ -2,24 +2,28 @@ from fastapi import FastAPI
 
 from app.database import Base, engine
 
-from app.routes.auth import router as auth_router
-from app.routes.templates import router as template_router
-from app.routes.notifications import router as notification_router
-
-from app.services.scheduler import scheduler
+from app.routes import (
+    auth,
+    jobs,
+    worker,
+    monitor,
+    logs
+)
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="Notification Scheduling API"
+    title="Distributed Job Queue System"
 )
 
-app.include_router(auth_router)
-app.include_router(template_router)
-app.include_router(notification_router)
-
-scheduler.start()
+app.include_router(auth.router)
+app.include_router(jobs.router)
+app.include_router(worker.router)
+app.include_router(monitor.router)
+app.include_router(logs.router)
 
 @app.get("/")
 def home():
-    return {"message": "API Running"}
+    return {
+        "message": "Job Queue System Running"
+    }
